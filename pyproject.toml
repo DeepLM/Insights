@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cluster-management-dashboards-deeplm"
+version = "0.1.0"
+description = "Real-time monitoring dashboards for HPC/SLURM GPU clusters"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+authors = [
+    {name = "DeepLM Team"},
+]
+keywords = ["hpc", "slurm", "gpu", "monitoring", "grafana", "prometheus", "dashboards"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: System Administrators",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Monitoring",
+]
+
+dependencies = [
+    "flask>=2.3.0",
+    "gunicorn>=21.2.0",
+    "cassandra-driver>=3.28.0",
+    "requests>=2.31.0",
+    "python-dotenv>=1.0.0",
+    "urllib3>=2.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "ruff>=0.4.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/deeplm/cluster-management-dashboards-deeplm"
+Issues = "https://github.com/deeplm/cluster-management-dashboards-deeplm/issues"
+
+[tool.setuptools.packages.find]
+include = [
+    "config*",
+    "metrics_exporter*",
+    "api*",
+    "database*",
+    "cassandra_viewer*",
+    "checkpoint_dashboard*",
+    "collectors*",
+]

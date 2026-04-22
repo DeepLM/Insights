@@ -1,0 +1,1099 @@
+{
+  "uid": "deeplm-job-insights",
+  "title": "DeepLM - Deep Job Insights",
+  "tags": [
+    "deeplm",
+    "jobs",
+    "insights"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 2,
+  "refresh": "15s",
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "job_id",
+        "type": "query",
+        "query": "label_values(deeplm_job_cpu_util, job_id)",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${DS_DEEPLM_PROMETHEUS}"
+        },
+        "refresh": 2,
+        "includeAll": true,
+        "multi": true,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 100,
+      "type": "row",
+      "title": "Cluster Overview",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      }
+    },
+    {
+      "id": 1,
+      "title": "Running Jobs",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "expr": "deeplm_jobs_running",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "graphMode": "area",
+        "colorMode": "background",
+        "textMode": "value_and_name",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "steps": [
+              {
+                "value": null,
+                "color": "dark-green"
+              },
+              {
+                "value": 5,
+                "color": "yellow"
+              },
+              {
+                "value": 15,
+                "color": "red"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Pending Jobs",
+      "type": "stat",
+      "gridPos": {
+        "x": 4,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "expr": "deeplm_jobs_pending",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "graphMode": "area",
+        "colorMode": "background",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "steps": [
+              {
+                "value": null,
+                "color": "blue"
+              },
+              {
+                "value": 5,
+                "color": "orange"
+              },
+              {
+                "value": 10,
+                "color": "red"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Tracked Jobs (Cassandra)",
+      "type": "stat",
+      "gridPos": {
+        "x": 8,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "expr": "deeplm_tracked_jobs_total",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "graphMode": "none",
+        "colorMode": "background",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "steps": [
+              {
+                "value": null,
+                "color": "purple"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Avg CPU Utilisation",
+      "type": "gauge",
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "expr": "avg(deeplm_job_cpu_util)",
+          "refId": "A",
+          "legendFormat": "CPU %"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              },
+              {
+                "value": 70,
+                "color": "yellow"
+              },
+              {
+                "value": 90,
+                "color": "red"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Avg GPU Utilisation",
+      "type": "gauge",
+      "gridPos": {
+        "x": 16,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "expr": "avg(deeplm_job_gpu_util)",
+          "refId": "A",
+          "legendFormat": "GPU %"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              },
+              {
+                "value": 70,
+                "color": "yellow"
+              },
+              {
+                "value": 90,
+                "color": "red"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Avg Memory Utilisation",
+      "type": "gauge",
+      "gridPos": {
+        "x": 20,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "expr": "avg(deeplm_job_cpu_mem_util)",
+          "refId": "A",
+          "legendFormat": "Mem %"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              },
+              {
+                "value": 70,
+                "color": "yellow"
+              },
+              {
+                "value": 90,
+                "color": "red"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 200,
+      "type": "row",
+      "title": "Per-Job CPU & GPU Analysis",
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      }
+    },
+    {
+      "id": 7,
+      "title": "CPU Utilisation per Job (time-series)",
+      "description": "Real-time CPU usage for each tracked SLURM job",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "expr": "deeplm_job_cpu_util{job_id=~\"$job_id\"}",
+          "refId": "A",
+          "legendFormat": "Job {{job_id}}"
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "mean",
+            "max",
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "lineInterpolation": "smooth",
+            "fillOpacity": 15,
+            "gradientMode": "scheme",
+            "spanNulls": true,
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "thresholds": {
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "yellow"
+              },
+              {
+                "value": 95,
+                "color": "red"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 8,
+      "title": "GPU Utilisation per Job (time-series)",
+      "description": "Real-time GPU usage for each tracked SLURM job",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 6,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "expr": "deeplm_job_gpu_util{job_id=~\"$job_id\"}",
+          "refId": "A",
+          "legendFormat": "Job {{job_id}}"
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "mean",
+            "max",
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "lineInterpolation": "smooth",
+            "fillOpacity": 15,
+            "gradientMode": "scheme",
+            "spanNulls": true,
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "thresholds": {
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              },
+              {
+                "value": 70,
+                "color": "yellow"
+              },
+              {
+                "value": 90,
+                "color": "red"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 300,
+      "type": "row",
+      "title": "Memory Analysis",
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      }
+    },
+    {
+      "id": 9,
+      "title": "CPU Memory Utilisation per Job",
+      "description": "RAM usage tracked per job over time",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "expr": "deeplm_job_cpu_mem_util{job_id=~\"$job_id\"}",
+          "refId": "A",
+          "legendFormat": "Job {{job_id}}"
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "mean",
+            "max",
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "lineInterpolation": "smooth",
+            "fillOpacity": 20,
+            "gradientMode": "scheme",
+            "spanNulls": true
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        }
+      }
+    },
+    {
+      "id": 10,
+      "title": "GPU Memory Utilisation per Job",
+      "description": "VRAM usage tracked per job over time",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 15,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "expr": "deeplm_job_gpu_mem_util{job_id=~\"$job_id\"}",
+          "refId": "A",
+          "legendFormat": "Job {{job_id}}"
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "mean",
+            "max",
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "lineInterpolation": "smooth",
+            "fillOpacity": 20,
+            "gradientMode": "scheme",
+            "spanNulls": true
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        }
+      }
+    },
+    {
+      "id": 400,
+      "type": "row",
+      "title": "Resource Efficiency & Insights",
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      }
+    },
+    {
+      "id": 11,
+      "title": "CPU vs GPU Utilisation Scatter (Latest)",
+      "description": "Shows whether jobs are CPU-bound or GPU-bound. Jobs in the top-left are GPU-heavy; bottom-right are CPU-heavy.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "expr": "deeplm_job_cpu_util{job_id=~\"$job_id\"}",
+          "refId": "A",
+          "legendFormat": "CPU: Job {{job_id}}"
+        },
+        {
+          "expr": "deeplm_job_gpu_util{job_id=~\"$job_id\"}",
+          "refId": "B",
+          "legendFormat": "GPU: Job {{job_id}}"
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 0,
+            "fillOpacity": 70,
+            "barAlignment": 0
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        }
+      }
+    },
+    {
+      "id": 12,
+      "title": "Job Priority Ranking",
+      "description": "Current SLURM priority values for tracked jobs",
+      "type": "bargauge",
+      "gridPos": {
+        "x": 8,
+        "y": 24,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "expr": "deeplm_job_priority{job_id=~\"$job_id\"}",
+          "refId": "A",
+          "legendFormat": "Job {{job_id}}"
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "steps": [
+              {
+                "value": null,
+                "color": "blue"
+              },
+              {
+                "value": 5000,
+                "color": "yellow"
+              },
+              {
+                "value": 10000,
+                "color": "red"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 13,
+      "title": "Utilisation Rate of Change",
+      "description": "How fast CPU usage is changing per job - spikes indicate phase transitions in workloads",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 16,
+        "y": 24,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "expr": "deriv(deeplm_job_cpu_util{job_id=~\"$job_id\"}[5m])",
+          "refId": "A",
+          "legendFormat": "CPU delta: Job {{job_id}}"
+        },
+        {
+          "expr": "deriv(deeplm_job_gpu_util{job_id=~\"$job_id\"}[5m])",
+          "refId": "B",
+          "legendFormat": "GPU delta: Job {{job_id}}"
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "lineInterpolation": "smooth",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "spanNulls": true
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        }
+      }
+    },
+    {
+      "id": 500,
+      "type": "row",
+      "title": "Job Inventory",
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      }
+    },
+    {
+      "id": 14,
+      "title": "Active Jobs Table",
+      "description": "Live SLURM job inventory with state, user, node, and resource allocation",
+      "type": "table",
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 24,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "expr": "deeplm_job_info",
+          "refId": "A",
+          "format": "table",
+          "instant": true
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Value": true,
+              "__name__": true,
+              "instance": true,
+              "job": true
+            },
+            "renameByName": {
+              "job_id": "Job ID",
+              "state": "State",
+              "node": "Node",
+              "user": "User",
+              "name": "Job Name",
+              "cpus": "CPUs",
+              "mem": "Memory"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "RUNNING": {
+                        "text": "RUNNING",
+                        "color": "green"
+                      }
+                    }
+                  },
+                  {
+                    "type": "value",
+                    "options": {
+                      "PENDING": {
+                        "text": "PENDING",
+                        "color": "orange"
+                      }
+                    }
+                  },
+                  {
+                    "type": "value",
+                    "options": {
+                      "COMPLETING": {
+                        "text": "COMPLETING",
+                        "color": "blue"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 600,
+      "type": "row",
+      "title": "BCM Power Metrics (Enhanced)",
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      }
+    },
+    {
+      "id": 15,
+      "title": "Job Power Consumption (BCM)",
+      "description": "Live power draw per job from BCM monitoring. Requires BCM certificates to be configured.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 41,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "expr": "deeplm_bcm_job_power_watts{job_id=~\"$job_id\"}",
+          "refId": "A",
+          "legendFormat": "Total: Job {{job_id}}"
+        },
+        {
+          "expr": "deeplm_bcm_gpu_power_watts{job_id=~\"$job_id\"}",
+          "refId": "B",
+          "legendFormat": "GPU: Job {{job_id}}"
+        },
+        {
+          "expr": "deeplm_bcm_cpu_power_watts{job_id=~\"$job_id\"}",
+          "refId": "C",
+          "legendFormat": "CPU: Job {{job_id}}"
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "mean",
+            "max",
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "lineInterpolation": "smooth",
+            "fillOpacity": 20,
+            "gradientMode": "scheme",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "none"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        }
+      }
+    },
+    {
+      "id": 16,
+      "title": "Node Power & Temperature (BCM)",
+      "description": "Per-node power consumption and thermal status from BCM",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 41,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "expr": "deeplm_bcm_node_power_watts",
+          "refId": "A",
+          "legendFormat": "Power: {{node}}"
+        },
+        {
+          "expr": "deeplm_bcm_node_temperature",
+          "refId": "B",
+          "legendFormat": "Temp: {{node}}"
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "lineInterpolation": "smooth",
+            "fillOpacity": 10,
+            "spanNulls": true
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "Power.*"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "watt"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "left"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "Temp.*"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "__inputs": [
+    {
+      "name": "DS_DEEPLM_PROMETHEUS",
+      "label": "DeepLM-Prometheus",
+      "description": "Prometheus datasource for DeepLM metrics",
+      "type": "datasource",
+      "pluginId": "prometheus",
+      "pluginName": "Prometheus"
+    }
+  ]
+}

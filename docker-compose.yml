@@ -1,0 +1,76 @@
+version: "3.8"
+
+services:
+  # ── Metrics API (Flask + Prometheus exporter) ─────────────────
+  metrics-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.metrics
+    ports:
+      - "${DEEPLM_FLASK_PORT:-5000}:5000"
+    env_file: .env
+    # NOTE: For SLURM access (squeue, sacct), use network_mode: host
+    # and comment out the 'ports' section above.
+    # network_mode: host
+    restart: unless-stopped
+
+  # ── Cassandra Viewer ──────────────────────────────────────────
+  cassandra-viewer:
+    build:
+      context: .
+      dockerfile: Dockerfile.viewer
+    ports:
+      - "${DEEPLM_VIEWER_PORT:-5002}:5002"
+    env_file: .env
+    restart: unless-stopped
+
+  # ── Prometheus ────────────────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=30d"
+    restart: unless-stopped
+
+  # ── Grafana ───────────────────────────────────────────────────
+  grafana:
+    image: grafana/grafana-oss:11.4.0
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD:-changeme}
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+      - GF_SECURITY_ALLOW_EMBEDDING=true
+      - GF_BRANDING_APP_TITLE=DeepLM Monitor
+      - GF_BRANDING_LOGIN_LOGO=public/img/deeplm_logo.png
+      - GF_BRANDING_MENU_LOGO=public/img/deeplm_logo.png
+      - GF_BRANDING_FAV_ICON=public/img/fav32.png
+      - GF_BRANDING_LOADING_LOGO=public/img/deeplm_logo.png
+    volumes:
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/grafana.ini:/etc/grafana/grafana.ini:ro
+      # DeepLM branding — replaces default Grafana logos
+      - ./grafana/branding/output/deeplm_logo.png:/usr/share/grafana/public/img/deeplm_logo.png:ro
+      - ./grafana/branding/output/fav32.png:/usr/share/grafana/public/img/fav32.png:ro
+      - ./grafana/branding/output/apple-touch-icon.png:/usr/share/grafana/public/img/apple-touch-icon.png:ro
+      - ./grafana/branding/output/grafana_icon.svg:/usr/share/grafana/public/img/grafana_icon.svg:ro
+      - ./grafana/branding/output/grafana_mask_icon.svg:/usr/share/grafana/public/img/grafana_mask_icon.svg:ro
+      - ./grafana/branding/output/grafana_mask_icon_white.svg:/usr/share/grafana/public/img/grafana_mask_icon_white.svg:ro
+      - ./grafana/branding/output/grafana_text_logo-light.svg:/usr/share/grafana/public/img/grafana_text_logo-light.svg:ro
+      - ./grafana/branding/output/grafana_text_logo_light.svg:/usr/share/grafana/public/img/grafana_text_logo_light.svg:ro
+      - ./grafana/branding/output/grafana_text_logo-dark.svg:/usr/share/grafana/public/img/grafana_text_logo-dark.svg:ro
+      - ./grafana/branding/output/grafana_text_logo_dark.svg:/usr/share/grafana/public/img/grafana_text_logo_dark.svg:ro
+      - ./grafana/branding/output/grafana_typelogo.svg:/usr/share/grafana/public/img/grafana_typelogo.svg:ro
+      - grafana_data:/var/lib/grafana
+    restart: unless-stopped
+
+volumes:
+  prometheus_data:
+  grafana_data:

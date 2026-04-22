@@ -1,0 +1,817 @@
+{
+  "uid": "deeplm-checkpoints",
+  "title": "DeepLM \u2014 Checkpoint Strategy Analysis",
+  "description": "Sync vs Async checkpointing for CV (ResNet-18) and NLP (BERT) workloads",
+  "tags": [
+    "deeplm",
+    "checkpoints",
+    "training"
+  ],
+  "timezone": "browser",
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "version": 2,
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "Checkpoint Strategy Analysis",
+      "gridPos": {
+        "h": 3,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "## DeepLM Checkpoint Analysis\nCompares **synchronous** vs **asynchronous** checkpointing for **CV (ResNet-18)** and **NLP (BERT)** workloads.\n\n| Strategy | CV stall | NLP stall | Key insight |\n|----------|----------|-----------|-------------|\n| **SYNC** | ~750 ms/epoch | ~2300 ms/epoch | Barrier blocks all ranks + disk write |\n| **ASYNC** | ~28 ms/epoch | ~380 ms/epoch | Only CPU copy blocks; write in background |\n\n> \ud83d\udcca **[Open full interactive dashboard \u2192](http://localhost:5001/checkpoint-dashboard)** &nbsp;|&nbsp; Run jobs: `deeplm submit checkpoint_analysis/01_cv_sync_checkpoint.slurm --priority 300`"
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      }
+    },
+    {
+      "id": 2,
+      "type": "bargauge",
+      "title": "Average Checkpoint Stall (ms)",
+      "description": "Average checkpoint stall time per strategy. Lower is better.",
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 0,
+        "y": 3
+      },
+      "options": {
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "displayMode": "gradient",
+        "text": {}
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 100
+              },
+              {
+                "color": "red",
+                "value": 1000
+              }
+            ]
+          },
+          "mappings": []
+        }
+      },
+      "targets": [
+        {
+          "expr": "deeplm_ckpt_avg_stall_ms{label=\"cv_sync\"}",
+          "legendFormat": "CV \u2014 Sync",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_avg_stall_ms{label=\"cv_async\"}",
+          "legendFormat": "CV \u2014 Async",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_avg_stall_ms{label=\"nlp_sync\"}",
+          "legendFormat": "NLP \u2014 Sync",
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_avg_stall_ms{label=\"nlp_async\"}",
+          "legendFormat": "NLP \u2014 Async",
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        }
+      ],
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      }
+    },
+    {
+      "id": 3,
+      "type": "bargauge",
+      "title": "Total Checkpoint Overhead (ms)",
+      "description": "Cumulative training time lost to checkpointing.",
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 12,
+        "y": 3
+      },
+      "options": {
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "displayMode": "gradient"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 500
+              },
+              {
+                "color": "red",
+                "value": 5000
+              }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "expr": "deeplm_ckpt_total_overhead_ms{label=\"cv_sync\"}",
+          "legendFormat": "CV \u2014 Sync",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_total_overhead_ms{label=\"cv_async\"}",
+          "legendFormat": "CV \u2014 Async",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_total_overhead_ms{label=\"nlp_sync\"}",
+          "legendFormat": "NLP \u2014 Sync",
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_total_overhead_ms{label=\"nlp_async\"}",
+          "legendFormat": "NLP \u2014 Async",
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        }
+      ],
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Checkpoint Stall per Epoch (ms)",
+      "description": "Per-epoch stall time. Sync shows alternating pattern (slow rank every other epoch).",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10
+          }
+        }
+      },
+      "targets": [
+        {
+          "expr": "deeplm_ckpt_stall_ms{label=\"cv_sync\"}",
+          "legendFormat": "CV \u2014 Sync ({{epoch}})",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_stall_ms{label=\"cv_async\"}",
+          "legendFormat": "CV \u2014 Async ({{epoch}})",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_stall_ms{label=\"nlp_sync\"}",
+          "legendFormat": "NLP \u2014 Sync ({{epoch}})",
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_stall_ms{label=\"nlp_async\"}",
+          "legendFormat": "NLP \u2014 Async ({{epoch}})",
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        }
+      ],
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Training Loss per Epoch",
+      "description": "Cross-entropy loss over epochs. All strategies should converge similarly.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 5
+          }
+        }
+      },
+      "targets": [
+        {
+          "expr": "deeplm_ckpt_epoch_loss{label=\"cv_sync\"}",
+          "legendFormat": "CV \u2014 Sync",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_epoch_loss{label=\"cv_async\"}",
+          "legendFormat": "CV \u2014 Async",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_epoch_loss{label=\"nlp_sync\"}",
+          "legendFormat": "NLP \u2014 Sync",
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_epoch_loss{label=\"nlp_async\"}",
+          "legendFormat": "NLP \u2014 Async",
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        }
+      ],
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Training Accuracy per Epoch (%)",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "custom": {
+            "lineWidth": 2
+          }
+        }
+      },
+      "targets": [
+        {
+          "expr": "deeplm_ckpt_epoch_accuracy{label=\"cv_sync\"}",
+          "legendFormat": "CV \u2014 Sync",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_epoch_accuracy{label=\"cv_async\"}",
+          "legendFormat": "CV \u2014 Async",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_epoch_accuracy{label=\"nlp_sync\"}",
+          "legendFormat": "NLP \u2014 Sync",
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_epoch_accuracy{label=\"nlp_async\"}",
+          "legendFormat": "NLP \u2014 Async",
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        }
+      ],
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Throughput (Samples / sec)",
+      "description": "Training throughput excluding checkpoint overhead. Async strategies should be higher.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 2
+          }
+        }
+      },
+      "targets": [
+        {
+          "expr": "deeplm_ckpt_throughput{label=\"cv_sync\"}",
+          "legendFormat": "CV \u2014 Sync",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_throughput{label=\"cv_async\"}",
+          "legendFormat": "CV \u2014 Async",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_throughput{label=\"nlp_sync\"}",
+          "legendFormat": "NLP \u2014 Sync",
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_throughput{label=\"nlp_async\"}",
+          "legendFormat": "NLP \u2014 Async",
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        }
+      ],
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Checkpoint Overhead % of Epoch",
+      "description": "What fraction of each epoch is wasted on checkpointing.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 15
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 5
+              },
+              {
+                "color": "red",
+                "value": 15
+              }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "expr": "deeplm_ckpt_overhead_pct{label=\"cv_sync\"}",
+          "legendFormat": "CV \u2014 Sync",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_overhead_pct{label=\"cv_async\"}",
+          "legendFormat": "CV \u2014 Async",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_overhead_pct{label=\"nlp_sync\"}",
+          "legendFormat": "NLP \u2014 Sync",
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_overhead_pct{label=\"nlp_async\"}",
+          "legendFormat": "NLP \u2014 Async",
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        }
+      ],
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Learning Rate Schedule",
+      "description": "Cosine annealing LR decay over epochs.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 4,
+          "custom": {
+            "lineWidth": 2
+          }
+        }
+      },
+      "targets": [
+        {
+          "expr": "deeplm_ckpt_epoch_lr{label=\"cv_sync\"}",
+          "legendFormat": "CV \u2014 Sync",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_epoch_lr{label=\"cv_async\"}",
+          "legendFormat": "CV \u2014 Async",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_epoch_lr{label=\"nlp_sync\"}",
+          "legendFormat": "NLP \u2014 Sync",
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_epoch_lr{label=\"nlp_async\"}",
+          "legendFormat": "NLP \u2014 Async",
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        }
+      ],
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Checkpoint Write Speed (MB/s)",
+      "description": "Disk write throughput per checkpoint. NLP writes are ~30\u00d7 larger than CV.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 32
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "MBs",
+          "custom": {
+            "lineWidth": 2
+          }
+        }
+      },
+      "targets": [
+        {
+          "expr": "deeplm_ckpt_size_mb{label=\"cv_sync\"} / (deeplm_ckpt_write_time_ms{label=\"cv_sync\"} / 1000)",
+          "legendFormat": "CV \u2014 Sync",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_size_mb{label=\"cv_async\"} / (deeplm_ckpt_write_time_ms{label=\"cv_async\"} / 1000)",
+          "legendFormat": "CV \u2014 Async",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_size_mb{label=\"nlp_sync\"} / (deeplm_ckpt_write_time_ms{label=\"nlp_sync\"} / 1000)",
+          "legendFormat": "NLP \u2014 Sync",
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_size_mb{label=\"nlp_async\"} / (deeplm_ckpt_write_time_ms{label=\"nlp_async\"} / 1000)",
+          "legendFormat": "NLP \u2014 Async",
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        }
+      ],
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Barrier Wait per Epoch (ms) \u2014 Sync Only",
+      "description": "How long fast ranks wait for the slowest rank. Alternates fast/slow due to simulated slow rank.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 32
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 20
+          }
+        }
+      },
+      "targets": [
+        {
+          "expr": "deeplm_ckpt_barrier_wait_ms{label=\"cv_sync\"}",
+          "legendFormat": "CV \u2014 Sync barrier wait",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        },
+        {
+          "expr": "deeplm_ckpt_barrier_wait_ms{label=\"nlp_sync\"}",
+          "legendFormat": "NLP \u2014 Sync barrier wait",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_DEEPLM_PROMETHEUS}"
+          }
+        }
+      ],
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_DEEPLM_PROMETHEUS}"
+      }
+    }
+  ],
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "gnetId": null,
+  "graphTooltip": 0,
+  "links": [],
+  "style": "dark",
+  "templating": {
+    "list": []
+  },
+  "timepicker": {},
+  "__inputs": [
+    {
+      "name": "DS_DEEPLM_PROMETHEUS",
+      "label": "DeepLM-Prometheus",
+      "description": "Prometheus datasource for DeepLM metrics",
+      "type": "datasource",
+      "pluginId": "prometheus",
+      "pluginName": "Prometheus"
+    }
+  ]
+}
